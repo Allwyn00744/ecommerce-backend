@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from utils.jwt_handler import get_current_user,get_db
+from app.utils.jwt_handler import get_current_user,get_db
 
 from app.schemas.cart_schema import (
     CartCreate,

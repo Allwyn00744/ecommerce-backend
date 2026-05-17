@@ -10,3 +10,4 @@ pydantic
 email-validator
 redis
 fastapi-mail
+python-dotenv

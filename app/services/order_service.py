@@ -1,4 +1,4 @@
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session,joinedload
 from fastapi import HTTPException
 from fastapi import BackgroundTasks
 
@@ -94,13 +94,46 @@ def place_order_service(
         "message": "Order placed successfully",
         "order_id": order.id
     }
+
+
 def get_my_orders_service(
     db: Session,
     current_user
 ):
 
-    orders = db.query(Order).filter(
+    orders = db.query(Order).options(
+
+        joinedload(Order.items)
+        .joinedload(OrderItem.product)
+
+    ).filter(
+
         Order.user_id == current_user.id
+
     ).all()
 
-    return orders
+    result = []
+
+    for order in orders:
+
+        result.append({
+
+            "order_id": order.id,
+
+            "total_amount": order.total_amount,
+
+            "status": order.status,
+
+            "items": [
+
+                {
+                    "product_name": item.product.name,
+                    "quantity": item.quantity,
+                    "price": item.price
+                }
+
+                for item in order.items
+            ]
+        })
+
+    return result

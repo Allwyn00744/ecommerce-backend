@@ -17,7 +17,7 @@ class Product(Base):
 
     stock = Column(Integer, nullable=False)
 
-    category = Column(String(100))
+    category = Column(String(100),index=True)
 
     created_at = Column(
         DateTime,
