@@ -2,7 +2,7 @@ from pydantic import BaseModel
 
 class ProductCreate(BaseModel):
     name:str
-    descripton:str
+    description:str
     price:float
     stock:int
     category:str

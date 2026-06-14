@@ -2,14 +2,18 @@ from fastapi import HTTPException
 
 from sqlalchemy.orm import Session
 
+from fastapi.security import OAuth2PasswordRequestForm
+
 from app.models.user import User
+
+from app.schemas.user_schema import UserCreate
 
 from app.utils.jwt_handler import create_access_token
 
 
 def register_user_service(
     db: Session,
-    user
+    user: UserCreate
 ):
 
     existing_user = db.query(User).filter(
@@ -46,18 +50,35 @@ def register_user_service(
 
 def login_user_service(
     db: Session,
-    form_data
+    form_data: OAuth2PasswordRequestForm
 ):
+
+    print("FORM USERNAME:", form_data.username)
+
+    print("FORM PASSWORD:", form_data.password)
 
     user = db.query(User).filter(
         User.email == form_data.username
     ).first()
 
-    if not user or user.password != form_data.password:
+    print("DB USER:", user)
+
+    if user:
+
+        print("DB PASSWORD:", user.password)
+
+    if not user:
 
         raise HTTPException(
             status_code=401,
-            detail="Invalid credentials"
+            detail="User not found"
+        )
+
+    if user.password != form_data.password:
+
+        raise HTTPException(
+            status_code=401,
+            detail="Password mismatch"
         )
 
     access_token = create_access_token(
